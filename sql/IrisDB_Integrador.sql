@@ -445,6 +445,28 @@ BEGIN
 END$$
 DELIMITER ;
 
+-- 8.1. Prueba de auditoria: dos ciclos controlados.
+-- Cada ciclo conserva en bitacora INSERT, UPDATE y DELETE de una fila temporal.
+START TRANSACTION;
+INSERT INTO mediciones
+(id_especie, largo_sepalo, ancho_sepalo, largo_petalo, ancho_petalo)
+VALUES (1, 5.0, 3.4, 1.5, 0.2);
+SET @id_auditoria_1 = LAST_INSERT_ID();
+UPDATE mediciones SET ancho_sepalo = 3.6
+WHERE id_medicion = @id_auditoria_1;
+DELETE FROM mediciones WHERE id_medicion = @id_auditoria_1;
+COMMIT;
+
+START TRANSACTION;
+INSERT INTO mediciones
+(id_especie, largo_sepalo, ancho_sepalo, largo_petalo, ancho_petalo)
+VALUES (1, 5.0, 3.4, 1.5, 0.2);
+SET @id_auditoria_2 = LAST_INSERT_ID();
+UPDATE mediciones SET ancho_sepalo = 3.6
+WHERE id_medicion = @id_auditoria_2;
+DELETE FROM mediciones WHERE id_medicion = @id_auditoria_2;
+COMMIT;
+
 -- 9. Usuarios, roles y permisos.
 DROP USER IF EXISTS 'iris_consulta'@'localhost';
 DROP USER IF EXISTS 'iris_edicion'@'localhost';
