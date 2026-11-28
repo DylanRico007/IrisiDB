@@ -1,11 +1,10 @@
 -- IrisDB | MySQL 8.0.30+ | Fuente: UCI Iris (150 registros)
 -- Ejecutar desde Workbench con una cuenta administradora.
+-- Reconstruye los objetos y datos del proyecto; ejecutar una vez en un esquema de trabajo.
 
 CREATE DATABASE IF NOT EXISTS irisdb;
 USE irisdb;
 SELECT CURRENT_USER() AS usuario_conectado, DATABASE() AS base_activa;
--- Cifrado TLS de la sesion actual.
-SHOW SESSION STATUS LIKE 'Ssl_cipher';
 
 -- Reinicio de objetos.
 DROP TRIGGER IF EXISTS trg_medicion_insert;
