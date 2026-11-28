@@ -13,15 +13,20 @@ ITERACIONES = 600_000
 def conectar(usuario=None, clave=None):
     if usuario is None:
         usuario = os.getenv("IRIS_USER", "iris_edicion")
-        clave = clave if clave is not None else os.getenv("IRIS_PASSWORD")
-    elif clave is None:
-        raise RuntimeError("Configura IRIS_RO_PASSWORD para la cuenta de consulta.")
+
+    if clave is None:
+        usuario_consulta = os.getenv("IRIS_RO_USER", "iris_consulta")
+        variable = "IRIS_RO_PASSWORD" if usuario == usuario_consulta else "IRIS_PASSWORD"
+        clave = os.getenv(variable)
 
     if not clave:
-        raise RuntimeError("Falta la contraseña de la cuenta indicada.")
+        clave = getpass.getpass(f"Contraseña MySQL para {usuario}: ")
+
+    if not clave:
+        raise RuntimeError("Se requiere una contraseña para la cuenta indicada.")
 
     return mysql.connector.connect(
-        host=os.getenv("IRIS_HOST", "127.0.0.1"),
+        host=os.getenv("IRIS_HOST", "localhost"),
         port=int(os.getenv("IRIS_PORT", "3306")),
         database=os.getenv("IRIS_DB", "irisdb"),
         user=usuario,
@@ -212,13 +217,7 @@ def hash_demo(con):
 
 def prueba_permisos():
     usuario = os.getenv("IRIS_RO_USER", "iris_consulta")
-    clave = os.getenv("IRIS_RO_PASSWORD")
-    if not clave:
-        raise RuntimeError(
-            "Configura IRIS_RO_PASSWORD con la contraseña de iris_consulta."
-        )
-
-    con = conectar(usuario, clave)
+    con = conectar(usuario)
     try:
         identidad(con)
         print("Consulta permitida:", total(con))
