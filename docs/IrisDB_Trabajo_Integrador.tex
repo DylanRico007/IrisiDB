@@ -555,7 +555,7 @@ La llave foránea impide asociar una medición a un identificador de especie ine
 \section{Conectividad y operaciones CRUD}
 
 \subsection{Conexión desde Python}
-La conexión utiliza el conector oficial de MySQL para Python. La sesión y las cuatro operaciones se documentan en las Figuras \ref{fig:evidencia12} a \ref{fig:evidencia16}; las pruebas de inyección y manejo de errores se muestran en la Figura \ref{fig:evidencia17}. El programa lee los datos de conexión desde variables de entorno, evita guardar la contraseña en el código y muestra la cuenta y la base activas para identificar la sesión. El archivo \texttt{crud\_irisdb.py} contiene las funciones de conexión y las cuatro operaciones CRUD.
+La conexión utiliza el conector oficial de MySQL para Python. La implementación del módulo y sus funciones CRUD se documentan en la Figura \ref{fig:evidencia12}. El programa obtiene los parámetros de conexión desde variables de entorno y solicita la contraseña de forma oculta cuando no se ha definido. El archivo \texttt{crud\_irisdb.py} contiene las funciones de conexión, identificación de sesión y las cuatro operaciones CRUD.
 
 La cuenta utilizada por el programa es \texttt{iris\_edicion}. La cuenta tiene permiso de lectura sobre las tablas necesarias y permisos de inserción, actualización y eliminación únicamente sobre \texttt{mediciones}. La conexión utiliza el servidor local por TCP/IP en el puerto 3306.
 
@@ -646,10 +646,10 @@ Administrador de MySQL & Cuenta administrativa del servidor & Administración de
 
 La cuenta \texttt{iris\_consulta} permite revisar el catálogo y las mediciones, pero no realizar cambios. La cuenta \texttt{iris\_edicion} permite registrar y corregir observaciones. Ninguno de estos perfiles puede modificar la estructura de las tablas. La administración del esquema y de las cuentas queda reservada a una cuenta con privilegios administrativos.
 
-La creación de las cuentas y la asignación de permisos se muestran en la Figura~\ref{fig:evidencia14}. La prueba de acceso y el registro de cambios se presentan en la Figura~\ref{fig:evidencia15}.
+La creación de las cuentas y la asignación de permisos se muestran en la Figura~\ref{fig:evidencia14}. La bitácora de cambios generada por los triggers se presenta en la Figura~\ref{fig:evidencia15}.
 
 \subsection{Política de autenticación}
-Las cuentas \texttt{iris\_consulta} e \texttt{iris\_edicion} utilizan contraseñas aleatorias generadas por MySQL. Se establece una vigencia de 90 días y un bloqueo temporal de un día después de cinco intentos consecutivos con contraseña incorrecta. La política se configura en la creación de cada cuenta mediante \texttt{PASSWORD EXPIRE INTERVAL 90 DAY}, \texttt{FAILED\_LOGIN\_ATTEMPTS 5} y \texttt{PASSWORD\_LOCK\_TIME 1}. Estas opciones están disponibles en MySQL 8.0.19 o posterior \cite{mysqlusers}. La evidencia de las sentencias de creación y configuración de cuentas se integra en la Figura \ref{fig:evidencia14}.
+Las cuentas \texttt{iris\_consulta} e \texttt{iris\_edicion} utilizan contraseñas de demostración definidas en el script SQL para facilitar la configuración del entorno local. Se establece una vigencia de 90 días y un bloqueo temporal de un día después de cinco intentos consecutivos con contraseña incorrecta. La política se configura mediante \texttt{PASSWORD EXPIRE INTERVAL 90 DAY}, \texttt{FAILED\_LOGIN\_ATTEMPTS 5} y \texttt{PASSWORD\_LOCK\_TIME 1}, opciones disponibles en MySQL 8.0.19 o posterior \cite{mysqlusers}. Las credenciales se limitan al entorno académico local y deben cambiarse antes de cualquier despliegue.
 
 \subsection{Auditoría de cambios}
 La tabla \texttt{bitacora\_mediciones} conserva fecha, cuenta que ejecutó la operación, tipo de acción, identificador de medición y detalle. Tres triggers registran las operaciones INSERT, UPDATE y DELETE. La bitácora no utiliza una llave foránea hacia \texttt{mediciones}, ya que el registro debe conservarse aunque la medición sea eliminada.
@@ -669,12 +669,11 @@ El respaldo se realiza desde MySQL Workbench mediante \textit{Server > Data Expo
 El objetivo de punto de recuperación (RPO) es de hasta siete días, de acuerdo con la frecuencia semanal. El objetivo de tiempo de recuperación (RTO) es de 30 minutos para la base pequeña; se trata de una meta operativa y no de una medición de rendimiento. Las cuentas y roles del servidor se administran por separado y deben recrearse después de una restauración.
 
 \subsection{Restauración}
-La recuperación se realiza desde \textit{Server > Data Import}. La exportación y restauración se documentan en las Figuras \ref{fig:evidencia16} y \ref{fig:evidencia17}. Se selecciona el archivo de respaldo y se establece el esquema de destino \texttt{irisdb\_restore}. Después se comprueba que existan las tablas principales y que ambas contengan 150 mediciones. Para comparar la integridad se utiliza \texttt{CHECKSUM TABLE} sobre la tabla original y la restaurada. La restauración debe realizarse en un esquema de prueba, sin sobrescribir la base de trabajo.
+La recuperación se realiza desde \textit{Server > Data Import}. La exportación y restauración se documentan en las Figuras \ref{fig:evidencia16} y \ref{fig:evidencia17}. El archivo de respaldo se importó en el esquema de prueba \texttt{irisdb\_respaldo}, sin sobrescribir la base original. La comprobación realizada muestra 150 registros en la tabla restaurada.
 
 \begin{lstlisting}[style=sqlstyle]
-SELECT COUNT(*) AS original FROM irisdb.mediciones;
-SELECT COUNT(*) AS restaurada FROM irisdb_restore.mediciones;
-CHECKSUM TABLE irisdb.mediciones, irisdb_restore.mediciones;
+SELECT COUNT(*) AS registros_restaurados
+FROM irisdb_respaldo.mediciones;
 \end{lstlisting}
 
 % -----------------------------------------------------------------------------
@@ -704,32 +703,30 @@ El archivo utiliza el conector MySQL y lee la contraseña desde una variable de 
 pip install mysql-connector-python
 \end{lstlisting}
 
-MySQL muestra una contraseña aleatoria al crear cada cuenta. Esos valores se conservan de forma privada y se colocan en las variables de entorno. En PowerShell, la cuenta de edición y la de consulta se configuran así:
+Las cuentas de demostración y sus contraseñas se definen en la sección 9 del archivo SQL. Para utilizar variables de entorno en PowerShell, se pueden establecer los siguientes parámetros. Si la contraseña no está definida, el programa la solicita de forma oculta:
 \begin{lstlisting}[style=pystyle]
 $env:IRIS_HOST="localhost"
 $env:IRIS_PORT="3306"
 $env:IRIS_DB="irisdb"
 $env:IRIS_USER="iris_edicion"
-$env:IRIS_PASSWORD='clave_generada_para_iris_edicion'
 $env:IRIS_RO_USER="iris_consulta"
-$env:IRIS_RO_PASSWORD='clave_generada_para_iris_consulta'
 \end{lstlisting}
 
-La prueba de permisos se ejecuta con \texttt{python crud\_irisdb.py permisos}. El programa consulta el total de mediciones con la cuenta de lectura e intenta insertar una fila; la segunda operación debe ser rechazada por falta de privilegios.
+La prueba de permisos se ejecuta con \texttt{python src/crud\_irisdb.py permisos}. El programa consulta el total de mediciones con la cuenta de lectura e intenta insertar una fila; la segunda operación debe ser rechazada por falta de privilegios.
 
 \subsection{Manual de usuario}
 \textbf{Perfil de consulta.} Está pensado para investigadores, analistas, docentes y estudiantes. Se conecta con \texttt{iris\_consulta}, abre el esquema \texttt{irisdb} y ejecuta consultas \texttt{SELECT} sobre \texttt{especies} y \texttt{mediciones}. No puede modificar registros ni la estructura.
 
 \textbf{Perfil de edición.} Corresponde al personal autorizado para capturar o corregir mediciones. Se conecta con \texttt{iris\_edicion} o utiliza esa cuenta desde el programa Python. Cada cambio se realiza sobre un registro identificado por su llave primaria. El comando \texttt{crear} devuelve el ID que se utiliza en \texttt{leer}, \texttt{actualizar} y \texttt{borrar}.
 \begin{lstlisting}[style=pystyle]
-python crud_irisdb.py crear
-python crud_irisdb.py leer ID
-python crud_irisdb.py actualizar ID
-python crud_irisdb.py borrar ID
-python crud_irisdb.py errores
-python crud_irisdb.py inyeccion
-python crud_irisdb.py hash
-python crud_irisdb.py permisos
+python src/crud_irisdb.py crear
+python src/crud_irisdb.py leer ID
+python src/crud_irisdb.py actualizar ID
+python src/crud_irisdb.py borrar ID
+python src/crud_irisdb.py errores
+python src/crud_irisdb.py inyeccion
+python src/crud_irisdb.py hash
+python src/crud_irisdb.py permisos
 \end{lstlisting}
 
 \textbf{Administrador de MySQL.} Utiliza una cuenta con privilegios administrativos para crear el esquema, configurar cuentas y permisos, exportar respaldos y restaurar la información en un esquema de prueba. Las consultas y modificaciones cotidianas se realizan con los perfiles de consulta y edición.
@@ -840,17 +837,17 @@ En las siguientes evidencias se muestran las consultas y operaciones realizadas 
 
 \evidencia{11}{Agrupación con HAVING y subconsulta}{Se muestran una agrupación filtrada mediante \texttt{HAVING} y una subconsulta que compara las mediciones con el promedio general.}{Estas sentencias demuestran el uso de condiciones sobre grupos y consultas anidadas en MySQL.}{\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132953.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 133001.png}}
 
-\evidencia{12}{Módulo Python para conexión y operaciones CRUD}{Las capturas muestran las funciones de conexión, creación, lectura, actualización y eliminación del archivo \texttt{crud\_irisdb.py}.}{El código utiliza parámetros en las sentencias SQL, variables de entorno para las credenciales y operaciones de confirmación o reversión de transacciones. Para ejecutar el módulo se configura una cuenta MySQL válida con los permisos correspondientes.}{\includegraphics[width=0.96\textwidth,height=6.2cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 142009.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.2cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 142016.png}}
+\evidencia{12}{Módulo Python para conexión y operaciones CRUD}{Las capturas muestran las funciones de creación, lectura, actualización y eliminación del archivo \texttt{crud\_irisdb.py}.}{El módulo utiliza consultas parametrizadas, variables de entorno y confirmación o reversión de transacciones. Las imágenes documentan la implementación del código fuente.}{\includegraphics[width=0.96\textwidth,height=6.2cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 142009.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.2cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 142016.png}}
 
 \evidencia{13}{Cifrado de un dato de prueba}{Se muestra el contenido cifrado almacenado como dato binario junto con el vector de inicialización y la sal utilizados por el ejemplo AES.}{La tabla conserva el contenido cifrado y sus parámetros de inicialización. El historial de ejecución registra también la consulta de descifrado dentro de la sesión de prueba.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 133200.png}}
 
 \evidencia{14}{Roles y permisos de MySQL}{Se presentan los resultados de \texttt{SHOW GRANTS} para las cuentas \texttt{iris\_consulta} e \texttt{iris\_edicion}.}{Los resultados permiten comprobar la asignación de privilegios diferenciados para consulta y edición.}{\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 133305.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 133314.png}}
 
-\evidencia{15}{Bitácora de operaciones}{La captura muestra los registros generados por las acciones \texttt{INSERT}, \texttt{UPDATE} y \texttt{DELETE} sobre una medición temporal.}{Los triggers registran la acción, el usuario, la fecha y el identificador asociado. La fila temporal se eliminó, pero las entradas de auditoría permanecieron almacenadas.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 142703.png}}
+\evidencia{15}{Bitácora de operaciones}{La captura muestra seis registros generados por dos ciclos de prueba; cada ciclo ejecutó las acciones \texttt{INSERT}, \texttt{UPDATE} y \texttt{DELETE} sobre una medición temporal.}{Los triggers registran la acción, el usuario, la fecha y el identificador asociado. La fila temporal se eliminó, pero las entradas de auditoría permanecieron almacenadas.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 142703.png}}
 
 \evidencia{16}{Exportación del respaldo de IrisDB}{La pantalla de Workbench muestra que la exportación del esquema \texttt{irisdb} terminó correctamente y guardó el archivo SQL autocontenido.}{El respaldo se generó mediante la opción de exportación de Workbench para conservar la estructura y los datos de la base.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 143140.png}}
 
-\evidencia{17}{Restauración y conteo de registros}{La captura muestra la consulta ejecutada sobre el esquema de destino \texttt{irisdb\_respaldo}.}{El resultado de 150 registros confirma que las mediciones se restauraron en el esquema de prueba sin sobrescribir \texttt{irisdb}.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 143610.png}}
+\evidencia{17}{Restauración y conteo de registros}{La captura muestra la consulta ejecutada sobre el esquema de destino \texttt{irisdb\_respaldo}.}{El resultado de 150 registros confirma que las mediciones se restauraron en \texttt{irisdb\_respaldo} sin sobrescribir \texttt{irisdb}.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 143610.png}}
 
 \evidencia{18}{Verificación del cifrado TLS}{La consulta \texttt{SHOW SESSION STATUS LIKE 'Ssl\_cipher';} muestra el valor de cifrado de la conexión activa de Workbench.}{El valor \texttt{TLS\_AES\_128\_GCM\_SHA256} confirma que la sesión capturada utilizó TLS.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 143639.png}}
 
