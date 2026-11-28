@@ -103,26 +103,22 @@
   \renewcommand{\headrulewidth}{0.35pt}
 }
 
-% Espacio de evidencia amplio, con explicación e interpretación.
-\newcommand{\evidencia}[4]{%
+% Evidencias con capturas reales.
+\newcommand{\evidencia}[5]{%
+  \clearpage
   \section*{Evidencia #1. #2}
   \phantomsection
   \addcontentsline{toc}{subsection}{Evidencia #1. #2}
   #3\par
-  \vspace{0.35em}
-  \refstepcounter{figure}
-  \begin{tcolorbox}[height=17.0cm,valign=center,colback=grisclaro,colframe=azuludg!70,
-    borderline={0.5pt}{0pt}{azuludg!65},boxsep=6pt,left=8pt,right=8pt,top=8pt,bottom=8pt]
-    \centering
-    {\color{gris}\Large\bfseries Figura \thefigure}\par\vspace{0.55em}
-    {\color{gris}\normalsize #2}\par\vspace{1.0em}
+  \vspace{0.25em}
+  \begin{center}
+    #5
+    \captionof{figure}{#2}
     \label{fig:evidencia#1}
-  \end{tcolorbox}
-  \vspace{0.45em}
+  \end{center}
   \textit{Interpretación.} #4
-  \clearpage
 }
-
+ 
 \begin{document}
 
 % -----------------------------------------------------------------------------
@@ -345,7 +341,7 @@ Ancho del pétalo & 0.1 & 2.5 & 0.1 a 2.6 cm\\
 \end{tabularx}
 
 \subsection{Transformación y resultado de limpieza}
-El proceso parte de 155 filas en la tabla temporal: 150 observaciones de la fuente y cinco registros de prueba. La revisión inicial, la identificación de casos de prueba y los conteos de cada etapa se presentan en las Figuras \ref{fig:evidencia02} a \ref{fig:evidencia07}. La primera limpieza elimina cuatro filas artificiales inválidas y deja 151 registros. Después se elimina la repetición artificial, con lo que quedan las 150 observaciones originales. Finalmente, las medidas se convierten a \texttt{DECIMAL} y se relacionan con el catálogo de especies.
+El proceso parte de 155 filas en la tabla temporal: 150 observaciones de la fuente y cinco registros de prueba. La revisión inicial, la identificación de casos de prueba y los conteos de cada etapa se presentan en las Figuras \ref{fig:evidencia02} a \ref{fig:evidencia06}. La primera limpieza elimina cuatro filas artificiales inválidas y deja 151 registros. Después se elimina la repetición artificial, con lo que quedan las 150 observaciones originales. Finalmente, las medidas se convierten a \texttt{DECIMAL} y se relacionan con el catálogo de especies.
 
 La consulta de duplicados detecta dos grupos. Uno corresponde a la fila de prueba y a la primera observación de la fuente. El otro corresponde a dos observaciones originales, identificadas en la carga como registros 102 y 143, con las mismas medidas y especie. Como el archivo no incorpora un identificador natural que permita afirmar que son la misma flor, ambas observaciones se conservan. Por esta razón, la carga definitiva no utiliza \texttt{SELECT DISTINCT}; hacerlo reduciría el conjunto a 149 filas.
 
@@ -368,7 +364,7 @@ La carga definitiva contiene 150 mediciones: 50 de \textit{Iris-setosa}, 50 de \
 \section{Estructuración y organización de la información}
 
 \subsection{Modelo entidad-relación}
-El modelo principal utiliza dos tablas. \texttt{especies} guarda el catálogo de las tres categorías y \texttt{mediciones} contiene los valores de cada flor. Una especie puede tener varias mediciones, pero cada medición queda relacionada con una sola especie. La relación se observa en el diagrama y en su implementación en MySQL, incluidos en las Figuras \ref{fig:evidencia09} y \ref{fig:evidencia10}.
+El modelo principal utiliza dos tablas. \texttt{especies} guarda el catálogo de las tres categorías y \texttt{mediciones} contiene los valores de cada flor. Una especie puede tener varias mediciones, pero cada medición queda relacionada con una sola especie. La relación se observa en el diagrama y en su implementación en MySQL, incluidos en las Figuras \ref{fig:evidencia08} y \ref{fig:evidencia09}.
 
 \begin{center}
 \begin{tikzpicture}[
@@ -516,7 +512,7 @@ detalle & VARCHAR(255) & Sí & -- & Descripción de la modificación & Ancho de 
 \section{Implementación en MySQL}
 
 \subsection{Creación de la base y las tablas}
-El script comienza con la creación del esquema \texttt{irisdb} y la selección mediante \texttt{USE}. La ejecución de la estructura y las consultas principales se documenta en las Figuras \ref{fig:evidencia10} y \ref{fig:evidencia11}. Después crea las tablas del catálogo, la tabla temporal, la tabla final de mediciones y las tablas auxiliares de seguridad y auditoría. Las llaves primarias identifican cada registro; la llave foránea conecta las mediciones con su especie.
+El script comienza con la creación del esquema \texttt{irisdb} y la selección mediante \texttt{USE}. La ejecución de la estructura y las consultas principales se documenta en las Figuras \ref{fig:evidencia09} y \ref{fig:evidencia10}. Después crea las tablas del catálogo, la tabla temporal, la tabla final de mediciones y las tablas auxiliares de seguridad y auditoría. Las llaves primarias identifican cada registro; la llave foránea conecta las mediciones con su especie.
 
 \subsection{Inserción y consultas}
 La carga se realiza mediante \texttt{INSERT INTO}. Para revisar la información se utilizan consultas \texttt{SELECT}, filtros \texttt{WHERE}, ordenamiento \texttt{ORDER BY}, uniones \texttt{INNER JOIN} y funciones de agregación como \texttt{COUNT()} y \texttt{AVG()}. Las cláusulas \texttt{GROUP BY} y \texttt{HAVING} permiten resumir las mediciones por especie.
@@ -596,10 +592,10 @@ El hashing genera una huella que no permite recuperar directamente la contraseñ
 La tabla \texttt{usuarios\_demo} almacena el nombre de usuario, la sal y el hash. Esta tabla es una demostración de almacenamiento seguro; la autenticación para conectarse a MySQL se realiza con las cuentas del propio servidor. El programa permite verificar que dos usuarios con la misma clave reciben huellas diferentes y que la comparación de una clave conocida coincide con su hash almacenado.
 
 \subsection{Cifrado de un dato de prueba}
-MySQL incluye las funciones \texttt{AES\_ENCRYPT()} y \texttt{AES\_DECRYPT()}. La evidencia del dato cifrado y su recuperación se incluye en la Figura \ref{fig:evidencia19}. Se configura el modo \texttt{aes-256-cbc}; para cada operación se genera un vector de inicialización aleatorio y una sal. La función utiliza PBKDF2 como derivación de clave, opción disponible a partir de MySQL 8.0.30. El texto cifrado se almacena como dato binario, junto con su IV y su sal; la clave se genera aleatoriamente para la sesión, permanece como variable temporal y no se guarda en la tabla \cite{mysqlenc}.
+MySQL incluye las funciones \texttt{AES\_ENCRYPT()} y \texttt{AES\_DECRYPT()}. La evidencia del dato cifrado y su recuperación se incluye en la Figura \ref{fig:evidencia13}. Se configura el modo \texttt{aes-256-cbc}; para cada operación se genera un vector de inicialización aleatorio y una sal. La función utiliza PBKDF2 como derivación de clave, opción disponible a partir de MySQL 8.0.30. El texto cifrado se almacena como dato binario, junto con su IV y su sal; la clave se genera aleatoriamente para la sesión, permanece como variable temporal y no se guarda en la tabla \cite{mysqlenc}.
 
 \subsection{Cifrado en tránsito y en reposo}
-El cifrado en tránsito protege la comunicación entre MySQL Workbench y el servidor cuando la conexión utiliza TLS. Para comprobar la sesión activa se ejecuta \texttt{SHOW SESSION STATUS LIKE 'Ssl\_cipher';}. Si la columna \texttt{Value} muestra un nombre de cifrado, la sesión está protegida; si aparece vacía, esa conexión no está utilizando TLS y debe revisarse la configuración SSL de Workbench y del servidor. La consulta y el resultado de la sesión se documentan en la Figura \ref{fig:evidencia24} \cite{mysqltls}.
+El cifrado en tránsito protege la comunicación entre MySQL Workbench y el servidor cuando la conexión utiliza TLS. Para comprobar la sesión activa se ejecuta \texttt{SHOW SESSION STATUS LIKE 'Ssl\_cipher';}. Si la columna \texttt{Value} muestra un nombre de cifrado, la sesión está protegida; si aparece vacía, esa conexión no está utilizando TLS y debe revisarse la configuración SSL de Workbench y del servidor. La consulta y el resultado de la sesión se documentan en la Figura \ref{fig:evidencia18} \cite{mysqltls}.
 
 En reposo, IrisDB cifra el dato de demostración almacenado en \texttt{dato\_cifrado\_demo} mediante AES-256-CBC. El contenido, el vector de inicialización y la sal se guardan en columnas binarias, mientras que la clave permanece fuera de la tabla y solo existe durante la sesión de prueba. Este mecanismo protege ese campo de demostración; no representa cifrado integral de todos los archivos de la base de datos o del disco del servidor.
 
@@ -650,10 +646,10 @@ Administrador de MySQL & Cuenta administrativa del servidor & Administración de
 
 La cuenta \texttt{iris\_consulta} permite revisar el catálogo y las mediciones, pero no realizar cambios. La cuenta \texttt{iris\_edicion} permite registrar y corregir observaciones. Ninguno de estos perfiles puede modificar la estructura de las tablas. La administración del esquema y de las cuentas queda reservada a una cuenta con privilegios administrativos.
 
-La creación de las cuentas y la asignación de permisos se muestran en la Figura~\ref{fig:evidencia20}. La prueba de acceso y el registro de cambios se presentan en la Figura~\ref{fig:evidencia21}.
+La creación de las cuentas y la asignación de permisos se muestran en la Figura~\ref{fig:evidencia14}. La prueba de acceso y el registro de cambios se presentan en la Figura~\ref{fig:evidencia15}.
 
 \subsection{Política de autenticación}
-Las cuentas \texttt{iris\_consulta} e \texttt{iris\_edicion} utilizan contraseñas aleatorias generadas por MySQL. Se establece una vigencia de 90 días y un bloqueo temporal de un día después de cinco intentos consecutivos con contraseña incorrecta. La política se configura en la creación de cada cuenta mediante \texttt{PASSWORD EXPIRE INTERVAL 90 DAY}, \texttt{FAILED\_LOGIN\_ATTEMPTS 5} y \texttt{PASSWORD\_LOCK\_TIME 1}. Estas opciones están disponibles en MySQL 8.0.19 o posterior \cite{mysqlusers}. La evidencia de las sentencias de creación y configuración de cuentas se integra en la Figura \ref{fig:evidencia20}.
+Las cuentas \texttt{iris\_consulta} e \texttt{iris\_edicion} utilizan contraseñas aleatorias generadas por MySQL. Se establece una vigencia de 90 días y un bloqueo temporal de un día después de cinco intentos consecutivos con contraseña incorrecta. La política se configura en la creación de cada cuenta mediante \texttt{PASSWORD EXPIRE INTERVAL 90 DAY}, \texttt{FAILED\_LOGIN\_ATTEMPTS 5} y \texttt{PASSWORD\_LOCK\_TIME 1}. Estas opciones están disponibles en MySQL 8.0.19 o posterior \cite{mysqlusers}. La evidencia de las sentencias de creación y configuración de cuentas se integra en la Figura \ref{fig:evidencia14}.
 
 \subsection{Auditoría de cambios}
 La tabla \texttt{bitacora\_mediciones} conserva fecha, cuenta que ejecutó la operación, tipo de acción, identificador de medición y detalle. Tres triggers registran las operaciones INSERT, UPDATE y DELETE. La bitácora no utiliza una llave foránea hacia \texttt{mediciones}, ya que el registro debe conservarse aunque la medición sea eliminada.
@@ -673,7 +669,7 @@ El respaldo se realiza desde MySQL Workbench mediante \textit{Server > Data Expo
 El objetivo de punto de recuperación (RPO) es de hasta siete días, de acuerdo con la frecuencia semanal. El objetivo de tiempo de recuperación (RTO) es de 30 minutos para la base pequeña; se trata de una meta operativa y no de una medición de rendimiento. Las cuentas y roles del servidor se administran por separado y deben recrearse después de una restauración.
 
 \subsection{Restauración}
-La recuperación se realiza desde \textit{Server > Data Import}. La exportación y restauración se documentan en las Figuras \ref{fig:evidencia22} y \ref{fig:evidencia23}. Se selecciona el archivo de respaldo y se establece el esquema de destino \texttt{irisdb\_restore}. Después se comprueba que existan las tablas principales y que ambas contengan 150 mediciones. Para comparar la integridad se utiliza \texttt{CHECKSUM TABLE} sobre la tabla original y la restaurada. La restauración debe realizarse en un esquema de prueba, sin sobrescribir la base de trabajo.
+La recuperación se realiza desde \textit{Server > Data Import}. La exportación y restauración se documentan en las Figuras \ref{fig:evidencia16} y \ref{fig:evidencia17}. Se selecciona el archivo de respaldo y se establece el esquema de destino \texttt{irisdb\_restore}. Después se comprueba que existan las tablas principales y que ambas contengan 150 mediciones. Para comparar la integridad se utiliza \texttt{CHECKSUM TABLE} sobre la tabla original y la restaurada. La restauración debe realizarse en un esquema de prueba, sin sobrescribir la base de trabajo.
 
 \begin{lstlisting}[style=sqlstyle]
 SELECT COUNT(*) AS original FROM irisdb.mediciones;
@@ -767,7 +763,7 @@ IrisDB/
 \end{tabularx}
 
 \subsection{Mejora continua: ciclo PDCA}
-El ciclo PDCA se aplica a la revisión del ETL. La evidencia de la carga y sus conteos se relaciona con las Figuras \ref{fig:evidencia06} y \ref{fig:evidencia07}. En la primera versión de la carga se utilizó \texttt{DISTINCT}; esa decisión eliminó una de las dos observaciones originales que tienen medidas idénticas y dejó 149 registros. Al revisar los datos se identificó que la repetición correspondía a dos observaciones distintas de la fuente, por lo que se modificó la limpieza para retirar solamente la fila de prueba.
+El ciclo PDCA se aplica a la revisión del ETL. La evidencia de la carga y sus conteos se relaciona con las Figuras \ref{fig:evidencia06} y \ref{fig:evidencia06}. En la primera versión de la carga se utilizó \texttt{DISTINCT}; esa decisión eliminó una de las dos observaciones originales que tienen medidas idénticas y dejó 149 registros. Al revisar los datos se identificó que la repetición correspondía a dos observaciones distintas de la fuente, por lo que se modificó la limpieza para retirar solamente la fila de prueba.
 
 \begin{tabularx}{\textwidth}{p{2.2cm} X X}
 \toprule
@@ -822,56 +818,42 @@ Como trabajo futuro, la base podría incorporar nuevas observaciones y especies,
 
 En las siguientes evidencias se muestran las consultas y operaciones realizadas en IrisDB. Cada apartado incluye el contexto de ejecución y el resultado correspondiente. Las primeras capturas identifican la cuenta conectada y el esquema activo; las demás presentan la carga de datos, las consultas y las pruebas de seguridad y respaldo.
 
-\evidencia{01}{Conexión y esquema activo}{Se muestra la conexión a MySQL y la selección del esquema \texttt{irisdb}. La consulta \texttt{SELECT CURRENT\_USER(), DATABASE()} devuelve la cuenta conectada y la base activa.}{Con esta salida se confirma que las consultas se ejecutan sobre la base de datos del proyecto.}
+\evidencia{01}{Conexión y esquema activo}{La captura muestra la cuenta conectada a MySQL y la base \texttt{irisdb} seleccionada.}{La consulta confirma que la sesión de Workbench está trabajando sobre el esquema del proyecto.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 130220.png}}
 
-\evidencia{02}{Carga inicial de la tabla temporal}{La tabla temporal recibe las 150 observaciones de UCI y cinco filas adicionales de prueba. La consulta de conteo permite revisar el total antes de aplicar las reglas de limpieza.}{La consulta muestra 155 filas: 150 observaciones de la fuente y cinco registros de prueba. La columna \texttt{origen} permite distinguir ambos grupos.}
+\evidencia{02}{Carga inicial de la tabla temporal}{Se muestra el conteo de filas después de cargar las 150 observaciones originales y cinco registros artificiales de prueba.}{El total inicial es de 155 filas, diferenciadas mediante la columna \texttt{origen}.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 130526.png}}
 
-\evidencia{03}{Detección de valores nulos y tipos incorrectos}{Las consultas de revisión buscan campos sin valor y medidas que no cumplen el patrón numérico esperado. Los casos identificados corresponden a filas artificiales de prueba.}{La tabla temporal permite localizar las filas de prueba que deben retirarse antes de cargar la información definitiva.}
+\evidencia{03}{Detección de valores nulos y tipos incorrectos}{Las capturas muestran las consultas utilizadas para localizar valores faltantes y registros con texto en campos numéricos.}{Los casos identificados pertenecen a las filas artificiales agregadas para probar las reglas de calidad.}{\includegraphics[width=0.96\textwidth,height=6.4cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 130547.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.4cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 130630.png}}
 
-\evidencia{04}{Detección de valores fuera de rango y categoría inválida}{Se revisan los intervalos definidos para las cuatro medidas y se consulta el catálogo de especies para detectar una categoría no registrada.}{Las filas de prueba que incumplen una condición se identifican antes de convertir los campos a tipo DECIMAL y de realizar la carga definitiva.}
+\evidencia{04}{Detección de observaciones repetidas}{La consulta agrupa las medidas y la especie para localizar combinaciones repetidas, además de mostrar los identificadores y el origen de los registros.}{Se distingue la repetición artificial de dos observaciones originales con medidas iguales. Las dos observaciones originales se conservan para mantener las 150 filas de la fuente.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 130708.png}}
 
-\evidencia{05}{Detección de observaciones con valores repetidos}{La consulta agrupa las medidas y la especie y muestra cuántas veces aparece cada combinación, además de los identificadores y el origen de las filas.}{Se distinguen la repetición artificial y el par de observaciones originales con medidas iguales. La segunda combinación se conserva como parte de las 150 observaciones.}
+\evidencia{05}{Resultado de limpieza en la tabla temporal}{Se presentan los conteos después de eliminar las cuatro filas artificiales inválidas y, posteriormente, la repetición artificial.}{El proceso reduce la tabla temporal de 155 a 151 registros y finalmente a 150 observaciones originales.}{\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 131320.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 131334.png}}
 
-\evidencia{06}{Resultado de limpieza en la tabla temporal}{Después de eliminar las cuatro filas artificiales inválidas, el conteo intermedio es de 151. Al retirar únicamente la repetición artificial, el total final de la tabla temporal queda en 150.}{El resultado confirma que las cinco filas de prueba no pasan a la carga final y que las 150 filas originales permanecen disponibles.}
+\evidencia{06}{Carga definitiva y distribución por especie}{Las capturas muestran el total insertado en \texttt{mediciones} y la consulta agrupada por especie.}{La carga definitiva contiene 150 mediciones, distribuidas en 50 registros por cada especie.}{\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 131950.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132013.png}}
 
-\evidencia{07}{Carga definitiva y distribución por especie}{La evidencia muestra el conteo de la tabla \texttt{mediciones} y la consulta agrupada que cuenta los registros relacionados con cada especie.}{La consulta confirma 150 mediciones, distribuidas en 50 registros por especie. La carga conserva las observaciones originales que presentan medidas iguales.}
+\evidencia{07}{Consulta general de mediciones y relación con especies}{Se muestra la consulta de registros de \texttt{mediciones} y el resultado de una consulta \texttt{INNER JOIN} con el catálogo de especies.}{La relación permite revisar las características numéricas de cada observación y su especie correspondiente.}{\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132034.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132921.png}}
 
-\evidencia{08}{Consulta general de mediciones y especies}{La consulta muestra las mediciones junto con el nombre de la especie mediante INNER JOIN y ordena los resultados para facilitar su revisión.}{La relación entre las tablas permite consultar los atributos descriptivos y numéricos en una sola salida.}
+\evidencia{08}{Diagrama entidad-relación}{El diagrama de Workbench presenta las tablas, sus atributos principales y las relaciones entre ellas.}{La relación uno a muchos establece que una especie puede asociarse con varias mediciones y que cada medición referencia una sola especie.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132312.png}}
 
-\evidencia{09}{Diagrama entidad-relación en MySQL Workbench}{El diagrama presenta las tablas \texttt{especies} y \texttt{mediciones}, las llaves primarias y la llave foránea que representa la relación uno a muchos.}{La estructura muestra que una especie puede tener varias mediciones y que cada medición corresponde a una especie.}
+\evidencia{09}{Estructura de tablas y restricciones}{Se incluyen las definiciones de las tablas \texttt{especies} y \texttt{mediciones} obtenidas mediante \texttt{SHOW CREATE TABLE}.}{Las definiciones muestran las llaves y restricciones que mantienen la integridad del modelo relacional.}{\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132848.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132859.png}}
 
-\evidencia{10}{Creación de tablas y restricciones}{Se muestran las sentencias CREATE TABLE y el resultado de su ejecución, junto con las llaves y restricciones NOT NULL, UNIQUE, FOREIGN KEY y CHECK.}{La estructura materializa el modelo relacional y limita la entrada de registros que incumplen las reglas definidas.}
+\evidencia{10}{Consultas de promedio y filtrado}{Las capturas muestran el cálculo de promedios por especie y una consulta con \texttt{WHERE} y \texttt{ORDER BY}.}{Las consultas permiten comparar el largo promedio del pétalo y localizar registros que cumplen una condición específica.}{\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132931.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132943.png}}
 
-\evidencia{11}{Consultas de selección, JOIN y agrupación}{Se muestran consultas con WHERE, ORDER BY, INNER JOIN, GROUP BY y AVG para obtener resultados de consulta y resumen por especie.}{Las consultas permiten revisar mediciones individuales y comparar promedios sin duplicar la información del catálogo.}
+\evidencia{11}{Agrupación con HAVING y subconsulta}{Se muestran una agrupación filtrada mediante \texttt{HAVING} y una subconsulta que compara las mediciones con el promedio general.}{Estas sentencias demuestran el uso de condiciones sobre grupos y consultas anidadas en MySQL.}{\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 132953.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 133001.png}}
 
-\evidencia{12}{Conexión desde Python a IrisDB}{La salida del programa identifica la cuenta, la base de datos y la versión del servidor mediante \texttt{CURRENT\_USER()}, \texttt{DATABASE()} y \texttt{VERSION()}. La conexión utiliza la cuenta de edición y una contraseña suministrada mediante variable de entorno. La cuenta de consulta se prueba por separado.}{La salida identifica el usuario, la base activa y la versión de MySQL utilizada para las operaciones CRUD.}
+\evidencia{12}{Módulo Python para conexión y operaciones CRUD}{Las capturas muestran las funciones de conexión, creación, lectura, actualización y eliminación del archivo \texttt{crud\_irisdb.py}.}{El código utiliza parámetros en las sentencias SQL, variables de entorno para las credenciales y operaciones de confirmación o reversión de transacciones. Para ejecutar el módulo se configura una cuenta MySQL válida con los permisos correspondientes.}{\includegraphics[width=0.96\textwidth,height=6.2cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 142009.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.2cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 142016.png}}
 
-\evidencia{13}{Operación CREATE mediante Python}{El programa inserta una medición de prueba con una sentencia parametrizada y muestra el identificador asignado por MySQL.}{La operación agrega una fila a la tabla y conserva la integridad de la relación con especies. El identificador generado se utiliza para las consultas posteriores.}
+\evidencia{13}{Cifrado de un dato de prueba}{Se muestra el contenido cifrado almacenado como dato binario junto con el vector de inicialización y la sal utilizados por el ejemplo AES.}{La tabla conserva el contenido cifrado y sus parámetros de inicialización. El historial de ejecución registra también la consulta de descifrado dentro de la sesión de prueba.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 133200.png}}
 
-\evidencia{14}{Operación READ mediante Python}{El programa consulta el registro insertado y muestra las medidas junto con el nombre de la especie utilizando INNER JOIN.}{El resultado permite comprobar que el registro creado puede recuperarse mediante su llave primaria y que la relación con el catálogo funciona.}
+\evidencia{14}{Roles y permisos de MySQL}{Se presentan los resultados de \texttt{SHOW GRANTS} para las cuentas \texttt{iris\_consulta} e \texttt{iris\_edicion}.}{Los resultados permiten comprobar la asignación de privilegios diferenciados para consulta y edición.}{\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 133305.png}\par\vspace{0.2em}\includegraphics[width=0.96\textwidth,height=6.3cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 133314.png}}
 
-\evidencia{15}{Operación UPDATE mediante Python}{El programa modifica el ancho del sépalo de la medición identificada y consulta nuevamente la fila para mostrar el nuevo valor.}{La salida confirma que la actualización afecta al registro seleccionado mediante su identificador, sin modificar las demás observaciones.}
+\evidencia{15}{Bitácora de operaciones}{La captura muestra los registros generados por las acciones \texttt{INSERT}, \texttt{UPDATE} y \texttt{DELETE} sobre una medición temporal.}{Los triggers registran la acción, el usuario, la fecha y el identificador asociado. La fila temporal se eliminó, pero las entradas de auditoría permanecieron almacenadas.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 142703.png}}
 
-\evidencia{16}{Operación DELETE mediante Python}{El programa elimina la medición utilizada en las pruebas CRUD y muestra el número de filas afectadas.}{La operación elimina únicamente el registro de prueba. El conjunto original de 150 mediciones permanece sin cambios.}
+\evidencia{16}{Exportación del respaldo de IrisDB}{La pantalla de Workbench muestra que la exportación del esquema \texttt{irisdb} terminó correctamente y guardó el archivo SQL autocontenido.}{El respaldo se generó mediante la opción de exportación de Workbench para conservar la estructura y los datos de la base.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 143140.png}}
 
-\evidencia{17}{Prevención de inyección SQL y manejo de errores}{Se comparan la consulta por concatenación y la consulta parametrizada. También se muestran los intentos de insertar valores que incumplen la llave foránea y las restricciones de rango.}{La consulta concatenada interpreta la entrada como parte de la instrucción y devuelve registros; la parametrizada la trata como un valor literal. Las restricciones rechazan los valores inválidos y el programa revierte la transacción.}
+\evidencia{17}{Restauración y conteo de registros}{La captura muestra la consulta ejecutada sobre el esquema de destino \texttt{irisdb\_respaldo}.}{El resultado de 150 registros confirma que las mediciones se restauraron en el esquema de prueba sin sobrescribir \texttt{irisdb}.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 143610.png}}
 
-\evidencia{18}{Hash de contraseñas con sal}{La salida muestra los nombres de dos cuentas de prueba, sus sales aleatorias y los hashes generados con PBKDF2-HMAC-SHA256 a partir de la misma clave.}{Los hashes son distintos porque cada cuenta utiliza una sal diferente. La verificación confirma que la clave coincide con la huella almacenada, sin guardar la contraseña original.}
+\evidencia{18}{Verificación del cifrado TLS}{La consulta \texttt{SHOW SESSION STATUS LIKE 'Ssl\_cipher';} muestra el valor de cifrado de la conexión activa de Workbench.}{El valor \texttt{TLS\_AES\_128\_GCM\_SHA256} confirma que la sesión capturada utilizó TLS.}{\includegraphics[width=0.96\textwidth,height=11.5cm,keepaspectratio]{../assets/Captura\ de\ pantalla\ 2026-11-28\ 143639.png}}
 
-\evidencia{19}{Cifrado y descifrado de un dato de prueba}{Se muestra el contenido cifrado almacenado como dato binario, junto con el vector de inicialización y la sal. Después se recupera el texto mediante AES-256-CBC.}{El dato no se conserva como texto legible en la tabla. Para descifrarlo se requiere la clave de demostración y los mismos parámetros utilizados al cifrar.}
-
-\evidencia{20}{Creación de usuarios, roles, permisos y política de autenticación}{Se muestran CREATE USER, CREATE ROLE, GRANT y SHOW GRANTS para las cuentas de consulta y edición, junto con la vigencia de contraseña de 90 días y el bloqueo temporal después de cinco intentos fallidos. Las contraseñas aleatorias no forman parte de la documentación.}{Los permisos separan la consulta de la modificación. La política de autenticación establece una vigencia y un límite de intentos para reducir el riesgo de acceso no autorizado.}
-
-\evidencia{21}{Prueba de permisos y registro de auditoría}{La evidencia reúne la consulta permitida con la cuenta de lectura, el rechazo de una inserción no autorizada y las entradas de la bitácora generadas por operaciones de edición.}{La cuenta de consulta no modifica las mediciones. Las operaciones efectuadas por la cuenta de edición quedan identificadas por usuario, fecha y tipo de acción.}
-
-\evidencia{22}{Exportación del respaldo de IrisDB}{Se muestra la selección del esquema \texttt{irisdb} y de los objetos que se incluyen en la exportación desde MySQL Workbench.}{El archivo SQL contiene la estructura y los datos necesarios para reconstruir el esquema. Las cuentas y roles se administran por separado del respaldo de tablas.}
-
-\evidencia{23}{Restauración y verificación del respaldo}{Se muestra la importación del respaldo en un esquema de prueba y las consultas de conteo y CHECKSUM TABLE para comparar la tabla original con la restaurada.}{La restauración se considera correcta cuando ambas tablas conservan 150 mediciones y el checksum coincide.}
-
-\evidencia{24}{Verificación del cifrado en tránsito}{La consulta \texttt{SHOW SESSION STATUS LIKE 'Ssl\_cipher';} muestra el cifrado utilizado por la conexión activa de MySQL Workbench.}{Un valor no vacío en \texttt{Value} identifica el algoritmo de cifrado TLS de la sesión. Si el valor aparece vacío, la conexión actual no utiliza TLS y es necesario revisar la configuración SSL del servidor y de Workbench.}
-
-% -----------------------------------------------------------------------------
-\clearpage
 \section{Anexo A. Script SQL completo}
 
 Este es el script utilizado para crear el esquema, cargar los datos, realizar la limpieza ETL, ejecutar consultas, definir restricciones, registrar cambios y configurar la seguridad de IrisDB.
