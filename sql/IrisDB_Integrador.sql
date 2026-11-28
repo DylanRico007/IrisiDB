@@ -508,3 +508,12 @@ FROM mediciones;
 
 SELECT COUNT(*) AS total_especies FROM especies;
 SELECT COUNT(*) AS registros_bitacora FROM bitacora_mediciones;
+
+-- Evidencias finales de auditoria y conexion.
+SELECT *
+FROM bitacora_mediciones
+ORDER BY id_bitacora DESC
+LIMIT 10;
+
+SHOW TRIGGERS;
+SHOW SESSION STATUS LIKE 'Ssl_cipher';
