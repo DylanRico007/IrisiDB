@@ -6,6 +6,8 @@ on:
     paths:
       - "docs/IrisDB_Trabajo_Integrador.tex"
       - "assets/**"
+      - "sql/**"
+      - "src/**"
       - ".github/workflows/build-report.yml"
   workflow_dispatch:
 
