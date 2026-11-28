@@ -485,10 +485,10 @@ GRANT INSERT, UPDATE, DELETE ON irisdb.mediciones TO 'rol_edicion';
 GRANT SELECT, INSERT ON irisdb.usuarios_demo TO 'rol_edicion';
 GRANT SELECT ON irisdb.bitacora_mediciones TO 'rol_edicion';
 
-CREATE USER 'iris_consulta'@'localhost' IDENTIFIED BY RANDOM PASSWORD
+CREATE USER 'iris_consulta'@'localhost' IDENTIFIED BY 'ConsultaIris2026'
     PASSWORD EXPIRE INTERVAL 90 DAY
     FAILED_LOGIN_ATTEMPTS 5 PASSWORD_LOCK_TIME 1;
-CREATE USER 'iris_edicion'@'localhost' IDENTIFIED BY RANDOM PASSWORD
+CREATE USER 'iris_edicion'@'localhost' IDENTIFIED BY 'EdicionIris2026'
     PASSWORD EXPIRE INTERVAL 90 DAY
     FAILED_LOGIN_ATTEMPTS 5 PASSWORD_LOCK_TIME 1;
 
