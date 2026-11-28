@@ -1,0 +1,37 @@
+name: Build final report
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/IrisDB_Trabajo_Integrador.tex"
+      - "assets/**"
+      - ".github/workflows/build-report.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: \${{ secrets.GITHUB_TOKEN }}
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk texlive-xetex texlive-latex-extra texlive-fonts-recommended
+      - name: Compile report
+        working-directory: docs
+        run: |
+          latexmk -xelatex -interaction=nonstopmode -halt-on-error IrisDB_Trabajo_Integrador.tex
+      - name: Commit PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/IrisDB_Trabajo_Integrador.pdf
+          git diff --cached --quiet || git commit -m "Build final IrisDB report PDF"
+          git push
